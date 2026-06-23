@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About | LeftClick — AI Automation Agency</title>
+  <meta name="description" content="LeftClick was founded by Nick Saraev and Noah Edis to help companies replace manual work with AI automation systems." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black: #000000;
+      --dark-1: #0a0a0a;
+      --dark-2: #111111;
+      --dark-3: #1a1a1a;
+      --border: #222222;
+      --text-dim: #666666;
+      --text-mid: #999999;
+      --text-light: #cccccc;
+      --white: #ffffff;
+      --emerald: #10b981;
+      --emerald-light: #34d399;
+      --emerald-dark: #059669;
+      --r-sm: 4px;
+      --r-md: 6px;
+      --r-lg: 8px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--black);
+      color: var(--white);
+      letter-spacing: -0.03em;
+      overflow-x: hidden;
+    }
+
+    .cursor-glow {
+      position: fixed;
+      width: 400px;
+      height: 400px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(16,185,129,0.08) 0%, transparent 70%);
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: 0;
+    }
+
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      background: var(--emerald);
+      z-index: 1000;
+      width: 0%;
+      transition: width 0.1s linear;
+    }
+
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 20px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.3s, background 0.3s;
+    }
+
+    header.scrolled {
+      background: rgba(0,0,0,0.9);
+      border-color: var(--border);
+      backdrop-filter: blur(12px);
+    }
+
+    .logo { font-size: 20px; font-weight: 700; text-decoration: none; color: var(--white); }
+    .logo span { color: var(--emerald); }
+
+    nav { display: flex; align-items: center; gap: 32px; }
+
+    nav a {
+      color: var(--text-light);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    nav a:hover { color: var(--white); }
+    nav a.active { color: var(--emerald); }
+
+    .nav-cta {
+      background: var(--emerald);
+      color: var(--black) !important;
+      padding: 9px 20px;
+      border-radius: var(--r-md);
+      font-weight: 600 !important;
+    }
+    .nav-cta:hover { background: var(--emerald-light) !important; }
+
+    .nav-mobile-btn {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--white);
+      cursor: pointer;
+      flex-direction: column;
+      gap: 5px;
+      padding: 4px;
+    }
+    .nav-mobile-btn span { display: block; width: 22px; height: 2px; background: var(--white); border-radius: 2px; }
+
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 40px; }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+    .reveal-delay-5 { transition-delay: 0.5s; }
+    .reveal-delay-6 { transition-delay: 0.6s; }
+
+    .section-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--emerald);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 16px;
+    }
+
+    .section-heading {
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+    .section-heading em { font-style: normal; color: var(--emerald); }
+
+    .section-sub {
+      font-size: 17px;
+      color: var(--text-light);
+      line-height: 1.6;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--emerald);
+      color: var(--black);
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 14px 28px;
+      border-radius: var(--r-md);
+      text-decoration: none;
+      transition: background 0.2s, transform 0.15s;
+      letter-spacing: -0.02em;
+    }
+    .btn-primary:hover { background: var(--emerald-light); transform: translateY(-1px); }
+
+    .bg-glow {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+    }
+
+    /* Hero */
+    .about-hero {
+      padding: 160px 0 100px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .about-hero h1 {
+      font-size: clamp(40px, 5.5vw, 68px);
+      font-weight: 800;
+      line-height: 1.05;
+      max-width: 800px;
+    }
+
+    .about-hero h1 em { font-style: normal; color: var(--emerald); }
+
+    .hero-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+    }
+
+    .orb-1 {
+      width: 600px;
+      height: 600px;
+      background: rgba(16,185,129,0.06);
+      top: -200px;
+      right: -200px;
+    }
+
+    .orb-2 {
+      width: 400px;
+      height: 400px;
+      background: rgba(16,185,129,0.04);
+      bottom: -100px;
+      left: -100px;
+    }
+
+    /* Story */
+    .story-section {
+      padding: 100px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .story-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: start;
+    }
+
+    .story-text p {
+      font-size: 16px;
+      color: var(--text-light);
+      line-height: 1.8;
+      margin-bottom: 20px;
+    }
+
+    .story-text p:last-child { margin-bottom: 0; }
+
+    .story-text strong { color: var(--white); }
+
+    .story-pull {
+      background: var(--dark-1);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--emerald);
+      border-radius: var(--r-lg);
+      padding: 32px;
+    }
+
+    .story-pull blockquote {
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1.5;
+      color: var(--white);
+      font-style: normal;
+    }
+
+    .story-pull cite {
+      display: block;
+      font-size: 13px;
+      color: var(--text-dim);
+      margin-top: 16px;
+      font-style: normal;
+    }
+
+    /* Founders */
+    .founders-section {
+      padding: 100px 0;
+      background: var(--dark-1);
+      border-top: 1px solid var(--border);
+    }
+
+    .founders-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      margin-top: 64px;
+    }
+
+    .founder-card {
+      background: var(--black);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 40px;
+      transition: border-color 0.2s;
+    }
+
+    .founder-card:hover { border-color: rgba(16,185,129,0.3); }
+
+    .founder-avatar {
+      width: 80px;
+      height: 80px;
+      background: var(--dark-3);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      margin-bottom: 24px;
+    }
+
+    .founder-name { font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+
+    .founder-role {
+      font-size: 13px;
+      color: var(--emerald);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 20px;
+    }
+
+    .founder-bio {
+      font-size: 15px;
+      color: var(--text-light);
+      line-height: 1.7;
+      margin-bottom: 28px;
+    }
+
+    .founder-links { display: flex; gap: 12px; }
+
+    .founder-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-mid);
+      text-decoration: none;
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 6px 12px;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .founder-link:hover { color: var(--white); border-color: #444; }
+
+    /* Timeline */
+    .timeline-section {
+      padding: 100px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .timeline-list {
+      margin-top: 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      position: relative;
+    }
+
+    .timeline-list::before {
+      content: '';
+      position: absolute;
+      left: 119px;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: var(--border);
+    }
+
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 40px;
+      padding: 32px 0;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+
+    .timeline-item:last-child { border-bottom: none; }
+
+    .timeline-year {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--emerald);
+      letter-spacing: 0.06em;
+      text-align: right;
+      padding-right: 0;
+      padding-top: 2px;
+    }
+
+    .timeline-dot-line {
+      position: absolute;
+      left: 119px;
+      top: 38px;
+      width: 12px;
+      height: 12px;
+      background: var(--emerald);
+      border-radius: 50%;
+      transform: translateX(-50%);
+      border: 3px solid var(--black);
+    }
+
+    .timeline-content h3 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .timeline-content p {
+      font-size: 15px;
+      color: var(--text-mid);
+      line-height: 1.65;
+    }
+
+    /* Values */
+    .values-section {
+      padding: 100px 0;
+      background: var(--dark-1);
+      border-top: 1px solid var(--border);
+    }
+
+    .values-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 64px;
+    }
+
+    .value-card {
+      background: var(--black);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 32px;
+      transition: border-color 0.2s;
+    }
+
+    .value-card:hover { border-color: rgba(16,185,129,0.25); }
+
+    .value-icon { font-size: 28px; margin-bottom: 16px; }
+
+    .value-card h3 { font-size: 17px; font-weight: 700; margin-bottom: 10px; }
+
+    .value-card p { font-size: 14px; color: var(--text-mid); line-height: 1.65; }
+
+    /* Press */
+    .press-section {
+      padding: 80px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .press-label {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 40px;
+    }
+
+    .press-logos {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 60px;
+      flex-wrap: wrap;
+    }
+
+    .press-logo {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-dim);
+      letter-spacing: 0.04em;
+      transition: color 0.2s;
+    }
+
+    .press-logo:hover { color: var(--text-light); }
+
+    /* CTA */
+    .cta-section {
+      padding: 120px 0;
+      background: var(--dark-1);
+      border-top: 1px solid var(--border);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-section h2 {
+      font-size: clamp(28px, 4vw, 48px);
+      font-weight: 800;
+      margin-bottom: 20px;
+      line-height: 1.1;
+    }
+    .cta-section h2 em { font-style: normal; color: var(--emerald); }
+
+    .cta-section p {
+      font-size: 17px;
+      color: var(--text-light);
+      max-width: 480px;
+      margin: 0 auto 40px;
+      line-height: 1.6;
+    }
+
+    /* Footer */
+    footer {
+      background: var(--black);
+      border-top: 1px solid var(--border);
+      padding: 60px 0 32px;
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 48px;
+      gap: 40px;
+    }
+
+    .footer-brand p {
+      font-size: 14px;
+      color: var(--text-dim);
+      margin-top: 10px;
+      max-width: 240px;
+      line-height: 1.5;
+    }
+
+    .footer-links { display: flex; gap: 60px; }
+
+    .footer-col h4 {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 16px;
+    }
+
+    .footer-col a {
+      display: block;
+      font-size: 14px;
+      color: var(--text-mid);
+      text-decoration: none;
+      margin-bottom: 10px;
+      transition: color 0.2s;
+    }
+    .footer-col a:hover { color: var(--white); }
+
+    .footer-bottom {
+      border-top: 1px solid var(--border);
+      padding-top: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .footer-bottom p { font-size: 13px; color: var(--text-dim); }
+    .footer-bottom a { color: var(--text-dim); text-decoration: none; transition: color 0.2s; }
+    .footer-bottom a:hover { color: var(--white); }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      header { padding: 16px 24px; }
+      .container { padding: 0 24px; }
+      nav a:not(.nav-cta) { display: none; }
+      .nav-mobile-btn { display: flex; }
+
+      .story-inner { grid-template-columns: 1fr; gap: 40px; }
+      .founders-grid { grid-template-columns: 1fr; }
+      .values-grid { grid-template-columns: 1fr 1fr; }
+      .press-logos { gap: 32px; }
+
+      .footer-inner { flex-direction: column; }
+      .footer-links { gap: 32px; flex-wrap: wrap; }
+      .footer-bottom { flex-direction: column; gap: 12px; text-align: center; }
+    }
+
+    @media (max-width: 600px) {
+      .values-grid { grid-template-columns: 1fr; }
+      .timeline-list::before { left: 80px; }
+      .timeline-item { grid-template-columns: 80px 1fr; gap: 24px; }
+      .timeline-dot-line { left: 80px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="cursor-glow" id="cursorGlow"></div>
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <header id="header">
+    <a href="index.html" class="logo">Left<span>Click</span></a>
+    <nav id="nav">
+      <a href="services.html">Services</a>
+      <a href="about.html" class="active">About</a>
+      <a href="contact.html">Contact</a>
+      <a href="https://calendly.com/leftclick-meeting-30" target="_blank" class="nav-cta">Book a Call</a>
+    </nav>
+    <button class="nav-mobile-btn" id="mobileBtn" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <!-- Hero -->
+  <section class="about-hero">
+    <div class="hero-orb orb-1"></div>
+    <div class="hero-orb orb-2"></div>
+    <div class="container" style="position:relative;z-index:1;">
+      <div class="reveal">
+        <span class="section-label">About LeftClick</span>
+        <h1>We started because <em>great teams deserve better systems</em></h1>
+      </div>
+    </div>
+  </section>
+
+  <!-- Story -->
+  <section class="story-section">
+    <div class="container">
+      <div class="story-inner">
+        <div class="story-text reveal">
+          <p>LeftClick was born out of frustration. <strong>Nick Saraev and Noah Edis</strong> were running their own agency when they realized that most of the work consuming their team's day — the follow-ups, the onboarding, the status updates, the data entry — was work that a well-designed system could handle automatically.</p>
+          <p>They started building automations internally. The results were immediate: more time, better output, no new hires needed. When other agency owners started asking what they were doing differently, LeftClick became the answer.</p>
+          <p>Today, LeftClick builds AI-powered automation systems for agencies, SaaS companies, and professional services firms across North America and Europe. We've helped clients recover thousands of hours of manual work and generate millions in automated pipeline.</p>
+          <p><strong>The goal hasn't changed:</strong> help the best teams in the world do more of the work that actually moves the needle, and let machines handle the rest.</p>
+        </div>
+        <div class="reveal reveal-delay-2">
+          <div class="story-pull">
+            <blockquote>"Most companies are sitting on 30–40 hours of automatable work per week. They just don't know it yet."</blockquote>
+            <cite>— Nick Saraev, CEO</cite>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Founders -->
+  <section class="founders-section">
+    <div class="container">
+      <div class="reveal">
+        <span class="section-label">The Team</span>
+        <h2 class="section-heading">Built by <em>operators, for operators</em></h2>
+        <p class="section-sub">We've run agencies. We know what it's like to be buried in manual work.</p>
+      </div>
+      <div class="founders-grid">
+        <div class="founder-card reveal reveal-delay-1">
+          <div class="founder-avatar">👨‍💻</div>
+          <div class="founder-name">Nick Saraev</div>
+          <div class="founder-role">CEO & Co-Founder</div>
+          <p class="founder-bio">Nick is a developer, automation architect, and entrepreneur who's been building AI systems since before the GPT era. He's been featured in Popular Mechanics, Apple News, and Bloomberg for his work on productivity and AI automation. Before LeftClick, he bootstrapped multiple 6-figure businesses and documented the entire journey online.</p>
+          <div class="founder-links">
+            <a href="https://www.leftclick.ai" target="_blank" class="founder-link">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1h5v5M11 1L5 7M3 2H1v9h9V9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Website
+            </a>
+          </div>
+        </div>
+        <div class="founder-card reveal reveal-delay-2">
+          <div class="founder-avatar">👨‍💼</div>
+          <div class="founder-name">Noah Edis</div>
+          <div class="founder-role">COO & Co-Founder</div>
+          <p class="founder-bio">Noah is an operations and systems thinker who spent years building scalable processes for high-growth companies. His obsession with removing friction from internal workflows led directly to LeftClick's methodology. He leads all client engagements and is responsible for the architecture behind every system we deploy.</p>
+          <div class="founder-links">
+            <a href="https://www.leftclick.ai" target="_blank" class="founder-link">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1h5v5M11 1L5 7M3 2H1v9h9V9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Website
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Timeline -->
+  <section class="timeline-section">
+    <div class="container">
+      <div class="reveal">
+        <span class="section-label">History</span>
+        <h2 class="section-heading">How we got <em>here</em></h2>
+      </div>
+      <div class="timeline-list">
+        <div class="timeline-item reveal">
+          <div class="timeline-year">2020</div>
+          <div class="timeline-dot-line"></div>
+          <div class="timeline-content">
+            <h3>The first automation</h3>
+            <p>Nick builds his first Make.com workflow to automate client reporting at his agency. Saves 12 hours a week. Becomes obsessed.</p>
+          </div>
+        </div>
+        <div class="timeline-item reveal">
+          <div class="timeline-year">2021</div>
+          <div class="timeline-dot-line"></div>
+          <div class="timeline-content">
+            <h3>Nick & Noah team up</h3>
+            <p>Nick and Noah begin collaborating on systems for their respective agencies. Together, they build a full operational stack that cuts overhead by 60%.</p>
+          </div>
+        </div>
+        <div class="timeline-item reveal">
+          <div class="timeline-year">2022</div>
+          <div class="timeline-dot-line"></div>
+          <div class="timeline-content">
+            <h3>First client systems</h3>
+            <p>Word spreads. Other agency owners ask for the same systems. LeftClick is born as a service offering. First three clients see immediate ROI.</p>
+          </div>
+        </div>
+        <div class="timeline-item reveal">
+          <div class="timeline-year">2023</div>
+          <div class="timeline-dot-line"></div>
+          <div class="timeline-content">
+            <h3>AI integration era</h3>
+            <p>GPT-4 launches. LeftClick is early to embed AI into automation workflows — adding intelligence to what were previously rule-based systems.</p>
+          </div>
+        </div>
+        <div class="timeline-item reveal">
+          <div class="timeline-year">2024</div>
+          <div class="timeline-dot-line"></div>
+          <div class="timeline-content">
+            <h3>Scale and recognition</h3>
+            <p>Nick's work is featured in Popular Mechanics, Apple News, and Bloomberg. LeftClick grows to serve clients across North America and Europe.</p>
+          </div>
+        </div>
+        <div class="timeline-item reveal">
+          <div class="timeline-year">2025</div>
+          <div class="timeline-dot-line"></div>
+          <div class="timeline-content">
+            <h3>LeftClick today</h3>
+            <p>47+ systems deployed. Thousands of hours automated per month for clients. The mission remains the same: help great teams stop doing work machines should be doing.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Values -->
+  <section class="values-section">
+    <div class="container">
+      <div class="reveal">
+        <span class="section-label">Values</span>
+        <h2 class="section-heading">What we believe</h2>
+      </div>
+      <div class="values-grid">
+        <div class="value-card reveal reveal-delay-1">
+          <div class="value-icon">⚡</div>
+          <h3>Speed over perfection</h3>
+          <p>A working system this week beats a perfect system next quarter. We ship fast and iterate in production.</p>
+        </div>
+        <div class="value-card reveal reveal-delay-2">
+          <div class="value-icon">🎯</div>
+          <h3>Outcomes, not outputs</h3>
+          <p>We measure success in time saved, pipeline generated, and hires made — not in workflows built or features shipped.</p>
+        </div>
+        <div class="value-card reveal reveal-delay-3">
+          <div class="value-icon">🔍</div>
+          <h3>Radical transparency</h3>
+          <p>You see everything. Architecture docs, build progress, test results. No black boxes.</p>
+        </div>
+        <div class="value-card reveal reveal-delay-4">
+          <div class="value-icon">🤝</div>
+          <h3>Operators first</h3>
+          <p>We've run agencies. We understand what it's like to be underwater. We build for the person doing the work, not the person approving the budget.</p>
+        </div>
+        <div class="value-card reveal reveal-delay-5">
+          <div class="value-icon">🔧</div>
+          <h3>Own what you build</h3>
+          <p>Every system we deliver is fully documented and yours to own. No dependency on us to keep it running.</p>
+        </div>
+        <div class="value-card reveal reveal-delay-6">
+          <div class="value-icon">🚀</div>
+          <h3>Think in leverage</h3>
+          <p>We always start with the question: what one thing, if automated, would create the most downstream value?</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Press -->
+  <section class="press-section">
+    <div class="container">
+      <p class="press-label reveal">As seen in</p>
+      <div class="press-logos reveal">
+        <span class="press-logo">Popular Mechanics</span>
+        <span class="press-logo">Apple News</span>
+        <span class="press-logo">Bloomberg</span>
+        <span class="press-logo">Indie Hackers</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="bg-glow" style="width:600px;height:300px;background:rgba(16,185,129,0.07);top:50%;left:50%;transform:translate(-50%,-50%);"></div>
+    <div class="container" style="position:relative;z-index:1;">
+      <div class="reveal">
+        <span class="section-label">Work With Us</span>
+        <h2>Want to see what <em>we'd build for you?</em></h2>
+        <p>Book a free 30-minute call. We'll audit your workflows and identify your highest-leverage automation opportunity.</p>
+        <a href="https://calendly.com/leftclick-meeting-30" target="_blank" class="btn-primary">
+          Book a Free Call
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <a href="index.html" class="logo">Left<span>Click</span></a>
+          <p>AI automation systems for agencies, SaaS, and professional services teams.</p>
+        </div>
+        <div class="footer-links">
+          <div class="footer-col">
+            <h4>Company</h4>
+            <a href="about.html">About</a>
+            <a href="contact.html">Contact</a>
+            <a href="https://calendly.com/leftclick-meeting-30" target="_blank">Book a Call</a>
+          </div>
+          <div class="footer-col">
+            <h4>Services</h4>
+            <a href="services.html">Lead Generation</a>
+            <a href="services.html">Hiring Systems</a>
+            <a href="services.html">PM Automation</a>
+            <a href="services.html">Sales Admin</a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2025 LeftClick. All rights reserved.</p>
+        <p>Built with <a href="https://www.leftclick.ai" target="_blank">leftclick.ai</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const glow = document.getElementById('cursorGlow');
+    if (window.matchMedia('(pointer: fine)').matches) {
+      document.addEventListener('mousemove', e => {
+        glow.style.left = e.clientX + 'px';
+        glow.style.top = e.clientY + 'px';
+      });
+    } else { glow.style.display = 'none'; }
+
+    const progress = document.getElementById('scrollProgress');
+    window.addEventListener('scroll', () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      progress.style.width = (window.scrollY / max * 100) + '%';
+    }, { passive: true });
+
+    window.addEventListener('scroll', () => {
+      document.getElementById('header').classList.toggle('scrolled', window.scrollY > 40);
+    }, { passive: true });
+
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    document.getElementById('mobileBtn').addEventListener('click', () => {
+      const nav = document.getElementById('nav');
+      nav.style.display = nav.style.display === 'flex' ? '' : 'flex';
+    });
+  </script>
+</body>
+</html>
